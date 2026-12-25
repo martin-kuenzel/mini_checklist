@@ -1,10 +1,11 @@
 {
   "name": "mini_checklist",
   "version": "1.0.0",
-  "description": "",
+  "description": "Small checklist app with drag & drop and rich text items, served by Express",
   "main": "index.js",
   "scripts": {
-    "start": "node index.js"
+    "start": "node index.js",
+    "test": "node --test"
   },
   "repository": {
     "type": "git",
@@ -17,6 +18,13 @@
   },
   "homepage": "https://github.com/martin-kuenzel/mini_checklist#readme",
   "dependencies": {
-    "express": "^4.17.1"
+    "express": "^4.22.3"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "private": true,
+  "devDependencies": {
+    "jsdom": "^29.1.1"
   }
 }
