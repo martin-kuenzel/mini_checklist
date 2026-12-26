@@ -185,7 +185,10 @@ var DragDropTouch;
                         this._dragSource = src;
                         this._ptDown = this._getPoint(e);
                         this._lastTouch = e;
-                        e.preventDefault();
+                        // mini_checklist: keep native scrolling and clicks until the press & hold starts a drag
+                        if (!DragDropTouch._ISPRESSHOLDMODE) {
+                            e.preventDefault();
+                        }
                         // show context menu if the user hasn't started dragging after a while
                         setTimeout(function () {
                             if (_this._dragSource == src && _this._img == null) {
@@ -247,7 +250,10 @@ var DragDropTouch;
                 // user clicked the element but didn't drag, so clear the source and simulate a click
                 if (!this._img) {
                     this._dragSource = null;
-                    this._dispatchEvent(this._lastTouch, 'click', e.target);
+                    // mini_checklist: the browser sends the click itself in press & hold mode (see _touchstart)
+                    if (!DragDropTouch._ISPRESSHOLDMODE) {
+                        this._dispatchEvent(this._lastTouch, 'click', e.target);
+                    }
                     this._lastClick = Date.now();
                 }
                 // finish dragging
@@ -433,9 +439,9 @@ var DragDropTouch;
     DragDropTouch._OPACITY = 0.5; // drag image opacity
     DragDropTouch._DBLCLICK = 500; // max ms between clicks in a double click
     DragDropTouch._CTXMENU = 900; // ms to hold before raising 'contextmenu' event
-    DragDropTouch._ISPRESSHOLDMODE = false; // decides of press & hold mode presence
+    DragDropTouch._ISPRESSHOLDMODE = true; // decides of press & hold mode presence (mini_checklist: was false, swiping moved items instead of scrolling)
     DragDropTouch._PRESSHOLDAWAIT = 400; // ms to wait before press & hold is detected
-    DragDropTouch._PRESSHOLDMARGIN = 25; // pixels that finger might shiver while pressing
+    DragDropTouch._PRESSHOLDMARGIN = 10; // pixels that finger might shiver while pressing (mini_checklist: was 25, has to be less than what starts scrolling)
     DragDropTouch._PRESSHOLDTHRESHOLD = 0; // pixels to move before drag starts
     // copy styles/attributes from drag source to drag image element
     DragDropTouch._rmvAtts = 'id,class,style,draggable'.split(',');

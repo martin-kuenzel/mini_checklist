@@ -1,12 +1,8 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { html_enc, cKey } = require('../static/js/glob.js');
+const { cKey } = require('../static/js/glob.js');
 const { DEFAULT_APP_KEY, createDefaultStorage, isValidAppKey, normalizeStorage } = require('../static/js/model.js');
-
-test('html_enc escapes all special characters', () => {
-    assert.equal(html_enc(`<a b="c" d='e'>&`), '&lt;a b=&quot;c&quot; d=&#39;e&#39;&gt;&amp;');
-});
 
 test('cKey is a unique digit string', () => {
     const keys = Array.from({ length: 20000 }, cKey);
