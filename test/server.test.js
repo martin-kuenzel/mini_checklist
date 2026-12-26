@@ -55,6 +55,9 @@ test("serves static files", async () => {
     const css = await get("/css/checklist.css");
     assert.equal(css.status, 200);
     assert.match(css.headers.get("content-type"), /text\/css/);
+    const js = await get("/js/checklist.js");
+    assert.equal(js.status, 200);
+    assert.match(js.headers.get("content-type"), /^(text|application)\/javascript/);
 });
 
 test("unknown pages redirect absolutely, without a loop", async () => {
@@ -74,9 +77,11 @@ test("missing assets give 404", async () => {
 });
 
 test("malformed URLs give 400 without a stack trace", async () => {
-    const res = await get("/%zz");
-    assert.equal(res.status, 400);
-    assert.equal(await res.text(), "Bad request");
+    for (const url of ["/%zz", "/%ff"]) {
+        const res = await get(url);
+        assert.equal(res.status, 400, url);
+        assert.equal(await res.text(), "Bad request", url);
+    }
 });
 
 test("security headers are set on every kind of response", async () => {
