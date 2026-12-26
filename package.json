@@ -26,6 +26,6 @@
   "private": true,
   "devDependencies": {
     "dompurify": "3.5.2",
-    "jsdom": "^29.1.1"
+    "jsdom": "^31.3.0"
   }
 }
