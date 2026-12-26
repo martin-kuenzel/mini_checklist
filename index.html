@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; frame-src https:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+	<meta name="referrer" content="strict-origin-when-cross-origin">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Checklist</title>
+
+	<!--
+		External files are pinned to exact versions and protected by integrity hashes.
+		When updating one, both have to be changed. Hash of a file in the npm package:
+		openssl dgst -sha384 -binary FILE | base64
+	-->
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css"
+		integrity="sha384-xOolHFLEh07PJGoPkLv1IbcEPTNtaed2xpHsD9ESMhqIYd0nLMwNLD69Npy4HI+N" crossorigin="anonymous">
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@5.15.4/css/all.min.css"
+		integrity="sha384-DyZ88mC6Up2uqS4h/KRgHuoeGwBcD4Ng9SiP4dIRy0EXTlnuz47vAwmeGwVChigm" crossorigin="anonymous">
+	<!-- KaTeX is for formulas and highlight.js for code blocks in Quill -->
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.47/dist/katex.min.css"
+		integrity="sha384-nH0MfJ44wi1dd7w6jinlyBgljjS8EJAh2JBoRad8a3VDw2K69vfaaqm4WnR+gXtA" crossorigin="anonymous">
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.13.0/styles/default.min.css"
+		integrity="sha384-4Y0nObtF3CbKnh+lpzmAVdAMtQXl+ganWiiv73RcGVdRdfVIya8Cao1C8ZsVRRDz" crossorigin="anonymous">
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/quill@1.3.7/dist/quill.snow.css"
+		integrity="sha384-cPa8kzsYWhqpAfWOLWYIw3V0BhPi/m3lrd8tBTPxr2NrYCHRVZ7xy1cEoRGOM/03" crossorigin="anonymous">
+
+	<link rel="stylesheet" href="css/checklist.css">
+</head>
+
+<body>
+	<div id="message" class="alert" role="alert" hidden>
+		<button type="button" class="close" data-action="message-close" aria-label="Close">&times;</button>
+		<span id="message_text"></span>
+	</div>
+
+	<h2 class="header pl-2 pt-2 pb-2 m-0 mb-2">Checklist&nbsp;<span id="checklist_title"></span>
+		<div class="edit-form bg-white border p-2 pr-4 m-2 mr-3" id="title_ed" hidden>
+			<input id="title_input" class="form-control m-2" type="text" value="" />
+			<div class="d-block pl-2">
+				<button type="button" class="btn btn-sm btn-info" data-action="title-edit">cancel</button>
+				<button type="button" class="btn btn-sm btn-success" data-action="title-save">save</button>
+			</div>
+		</div>
+		<div><h6 id="no_default_hint" class="bg-dark text-danger p-1 mr-2 text-center" hidden>the DEFAULT list, can't be renamed or deleted</h6></div>
+		<div class="bg-secondary mt-1 p-2 mr-2">
+			<select id="saved_checklists" class="custom-select custom-select-sm mb-2" data-action="list-select" aria-label="Checklist"></select>
+			<div class="btn-toolbar">
+				<button type="button" class="btn btn-sm btn-info ml-0" data-action="list-upload">Upload</button>
+				<input type="file" id="file_upload" accept=".json,application/json" multiple hidden data-action="list-upload-files" />
+
+				<button type="button" class="no_default btn btn-warning btn-sm" data-action="title-edit">rename</button>
+				<button type="button" class="btn btn-success btn-sm" data-action="list-duplicate">duplicate</button>
+				<button type="button" class="no_default btn btn-danger btn-sm" data-action="list-delete">delete</button>
+
+				<!-- resets current checklist to DEFAULT (initial) state -->
+				<button type="button" class="btn btn-danger btn-sm" data-action="list-reset">Reset to DEFAULT</button>
+
+				<button type="button" class="btn btn-info btn-sm" data-action="list-printable">create printable output</button>
+				<button type="button" class="btn btn-sm btn-success" data-action="list-download">Download</button>
+			</div>
+		</div>
+	</h2>
+	<div class="pl-1 pr-1 ml-1 mr-1">
+		<div class="input-group-sm">
+			<label class="noselect p-2"><input type="checkbox" id="vis_toggle" data-action="toggle-checked"> Blend out checked items</label>
+		</div>
+		<div id="checklist"></div>
+	</div>
+
+	<script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.slim.min.js"
+		integrity="sha384-5AkRS45j4ukf+JbWAfHL8P4onPA9p0KwwP7pUdjSQA3ss9edbJUJc/XcYAiheSSz" crossorigin="anonymous"></script>
+	<script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"
+		integrity="sha384-9/reFTGAW83EW2RDu2S0VKaIzap3H66lZH81PoYlFhbGU+6BZp6G7niu735Sk7lN" crossorigin="anonymous"></script>
+	<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.min.js"
+		integrity="sha384-+sLIOodYLS7CIrQpBjl+C7nPvqq+FbNUBDunl/OZv93DB7Ln/533i8e/mZXLi/P+" crossorigin="anonymous"></script>
+	<script src="https://cdn.jsdelivr.net/npm/localforage@1.10.0/dist/localforage.min.js"
+		integrity="sha384-MTDrIlFOzEqpmOxY6UIA/1Zkh0a64UlmJ6R0UrZXqXCPx99siPGi8EmtQjIeCcTH" crossorigin="anonymous"></script>
+	<script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.2/dist/purify.min.js"
+		integrity="sha384-Zde7GXYEqivtf6MDEdlJYlSvFw8HvMuFNe97MxA/ZaALvsMNSB/+vUheqcIZyTlL" crossorigin="anonymous"></script>
+	<!-- KaTeX and highlight.js have to be loaded before Quill -->
+	<script src="https://cdn.jsdelivr.net/npm/katex@0.16.47/dist/katex.min.js"
+		integrity="sha384-CwjPRVHTvLiMBFjEoij+QZViMV5rhTOIp7CJzl24JEqpRDA1sJFHVXXLURktbYYp" crossorigin="anonymous"></script>
+	<script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.13.0/highlight.min.js"
+		integrity="sha384-UMsiOjbmGv1ol2vjUtOTDPN71jmOgxg9XMx1COgalJlvYvOoWBCdSHphcif+1FuY" crossorigin="anonymous"></script>
+	<script src="https://cdn.jsdelivr.net/npm/quill@1.3.7/dist/quill.min.js"
+		integrity="sha384-QUJ+ckWz1M+a7w0UfG1sEn4pPrbQwSxGm/1TIPyioqXBrwuT9l4f9gdHWLDLbVWI" crossorigin="anonymous"></script>
+
+	<script src="js/glob.js"></script>
+	<script src="js/model.js"></script>
+	<script src="js/srvStore.js"></script>
+	<script src="js/sanitize.js"></script>
+	<script src="js/imageToCanvas.js"></script>
+	<script src="js/render.js"></script>
+	<script src="js/UIManager.js"></script>
+	<script src="js/dragDrop.js"></script>
+	<script src="js/checklist.js"></script>
+	<script src="js/DragDropTouch.js"></script>
+</body>
+</html>

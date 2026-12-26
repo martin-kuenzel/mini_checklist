@@ -1,0 +1,44 @@
+.header { background: #3b5771; color: whitesmoke; padding: 0; margin: 0; }
+.noselect {
+    -webkit-touch-callout: none; /* iOS Safari */
+    -webkit-user-select: none; /* Safari */
+    -khtml-user-select: none; /* Konqueror HTML */
+    -moz-user-select: none; /* Firefox */
+    -ms-user-select: none; /* Internet Explorer/Edge */
+    user-select: none; /* Non-prefixed version, currently by Chrome and Opera */
+}
+.blend-checked .ch_item.vis { opacity: .25 }
+
+.ch_item:hover{ 
+    background: lightblue;
+}
+
+.ch_item.vis{ background: lightgreen; } 
+
+.ch_item.vis:hover{ 
+    background: goldenrod;
+}
+
+.btn-toolbar button {
+    margin-left: .5rem;
+}
+
+.dragged {
+    opacity: .25 !important;
+}
+.dragover, .dragover *:not(.btn):not(.badge) {
+    background: cyan !important;
+}
+
+/* messages stay visible while scrolling */
+#message {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.item-indicator { background: none; border: 0; }
+
+.editor-content { height: 265px; }
