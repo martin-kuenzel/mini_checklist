@@ -2,6 +2,8 @@
 
 Kleine Checklisten-App für den Browser: mehrere Listen, Kategorien, abhakbare Einträge mit formatiertem Text (Quill), Sortieren per Drag & Drop (auch auf Touch-Geräten) und eine druckbare Textausgabe. Ein kleiner Express-Server liefert nur die statischen Dateien aus.
 
+**Online benutzen:** <https://martin-kuenzel.github.io/mini_checklist/>
+
 ## Start
 
 Voraussetzung: Node.js 22 oder neuer.
@@ -45,9 +47,21 @@ Alle Listen liegen **nur im Browser** (IndexedDB über localforage), getrennt je
 | `static/js/dragDrop.js` | Verschieben von Einträgen per Drag & Drop |
 | `static/js/checklist.js` | Start der App, Upload, Download und druckbare Ausgabe |
 | `static/js/DragDropTouch.js` | Fremdcode: Drag & Drop auf Touch-Geräten durch langes Drücken; eigene Anpassungen sind mit `mini_checklist` kommentiert |
+| `scripts/build-pages.js` | erzeugt die Online-Version in `dist/` |
+| `.github/workflows/` | CI und Veröffentlichung der Online-Version |
 | `test/` | Tests |
 
-Es gibt keinen Build-Schritt. Die Skripte sind klassische `<script>`-Dateien mit globalen Namen, daher zählt die Reihenfolge in `checklist.html`: `glob.js`, `model.js`, `srvStore.js`, `sanitize.js`, `imageToCanvas.js`, `render.js`, `UIManager.js`, `dragDrop.js`, `checklist.js` und zuletzt `DragDropTouch.js`.
+Für den Server gibt es keinen Build-Schritt, nur für die [Online-Version](#online-version-github-pages). Die Skripte sind klassische `<script>`-Dateien mit globalen Namen, daher zählt die Reihenfolge in `checklist.html`: `glob.js`, `model.js`, `srvStore.js`, `sanitize.js`, `imageToCanvas.js`, `render.js`, `UIManager.js`, `dragDrop.js`, `checklist.js` und zuletzt `DragDropTouch.js`.
+
+## Online-Version (GitHub Pages)
+
+Jeder Push auf `dev` startet den Workflow `pages.yml`: Er testet, baut mit `npm run build:pages` den Ordner `dist/` und ersetzt damit den Branch `gh-pages`, den GitHub Pages ausliefert. `gh-pages` nie von Hand ändern, der nächste Lauf überschreibt ihn.
+
+Einmalig einzustellen, sobald der Branch existiert: **Settings > Pages > Deploy from a branch > `gh-pages` / `(root)`**.
+
+- **Daten:** Auch hier bleiben die Listen im Browser und werden nicht an GitHub übertragen. Sie sind von einer lokalen Installation getrennt; übertragen lassen sie sich mit **Download** und **Upload**.
+- **Gemeinsamer Speicher:** Alle Seiten unter `martin-kuenzel.github.io` teilen sich denselben Browser-Speicher (gleicher Origin). Andere dort veröffentlichte Projekte könnten die Listen also lesen und ändern.
+- **CSP:** GitHub Pages sendet keine eigenen Header. Der Build übernimmt die CSP deshalb aus `app.js` in ein `<meta>`-Tag. `frame-ancestors` ist dort nicht erlaubt und fehlt, die Online-Version lässt sich also in fremde Seiten einbetten.
 
 ## Erweitern
 
@@ -67,7 +81,7 @@ Es gibt keinen Build-Schritt. Die Skripte sind klassische `<script>`-Dateien mit
 ## Sicherheit
 
 - **Kein Login:** Wer den Server erreicht, kann die App öffnen, sieht aber nicht die Listen anderer Browser.
-- **CSP:** `app.js` setzt die Content-Security-Policy als Header. Skripte sind nur vom eigenen Server und von `cdn.jsdelivr.net` erlaubt, Inline-Skripte nicht. Neue externe Quellen müssen dort eingetragen werden.
+- **CSP:** `app.js` setzt die Content-Security-Policy als Header. Skripte sind nur vom eigenen Server und von `cdn.jsdelivr.net` erlaubt, Inline-Skripte nicht. Neue externe Quellen müssen dort eingetragen werden und gelten dann auch für die Online-Version.
 - **HTML-Inhalte:** Der Text eines Eintrags ist HTML und kann aus einer fremden Upload-Datei stammen. `normalizeStorage` prüft nur die Struktur und bereinigt dieses HTML **nicht**; dafür ist `sanitizeHtml` (`sanitize.js`) da, das vor jeder Ausgabe in die Seite aufgerufen werden muss. Titel und anderer reiner Text werden nie als HTML eingefügt, sondern über die Hilfsfunktion `h()` (`render.js`) oder `textContent` als Text gesetzt.
 - **SRI:** CDN-Dateien werden mit fester Version und `integrity`-Hash eingebunden. Beim Versionswechsel URL und Hash gemeinsam ändern (Beispiel KaTeX):
 
