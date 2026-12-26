@@ -4,7 +4,7 @@ Kleine Checklisten-App für den Browser: mehrere Listen, Kategorien, abhakbare E
 
 ## Start
 
-Voraussetzung: Node.js 20 oder neuer.
+Voraussetzung: Node.js 22 oder neuer.
 
 ```sh
 npm ci
@@ -84,7 +84,7 @@ Es gibt keinen Build-Schritt. Die Skripte sind klassische `<script>`-Dateien mit
 npm test
 ```
 
-Die Tests nutzen den in Node.js eingebauten Test-Runner (`node --test`). Die CI führt sie bei jedem Push und Pull Request mit Node 20, 22 und 24 aus und prüft die Produktivabhängigkeiten mit `npm audit`.
+Die Tests nutzen den in Node.js eingebauten Test-Runner (`node --test`). Die CI führt sie bei jedem Push und Pull Request mit Node 22, 24 und 26 aus und prüft die Produktivabhängigkeiten mit `npm audit`.
 
 ## Lizenz
 
