@@ -35,23 +35,27 @@ Alle Listen liegen **nur im Browser** (IndexedDB über localforage), getrennt je
 | `app.js` | Express-App: statische Dateien und Sicherheits-Header (CSP) |
 | `static/checklist.html` | Seite, CDN-Einbindungen, Reihenfolge der Skripte |
 | `static/css/checklist.css` | eigene Styles |
-| `static/js/glob.js` | Hilfsfunktionen (`html_enc`, `cKey`) |
+| `static/js/glob.js` | Hilfsfunktionen (`cKey`; `html_enc` wird von der App derzeit nicht genutzt) |
 | `static/js/model.js` | Datenmodell: Standardliste, Prüfung und Bereinigung der Struktur (`normalizeStorage`) |
 | `static/js/srvStore.js` | Klasse `srvStore`: Laden, Speichern und alle Änderungen an den Daten |
-| `static/js/UIManager.js` | Darstellung und Bedienung der Liste |
-| `static/js/checklist.js` | Start der App |
+| `static/js/sanitize.js` | Bereinigung von HTML-Inhalten mit DOMPurify (`sanitizeHtml`), Umwandlung in reinen Text |
+| `static/js/imageToCanvas.js` | Quill-Modul: verkleinert große Bilder |
+| `static/js/render.js` | Aufbau der Oberfläche aus den aktuellen Daten, Meldungen |
+| `static/js/UIManager.js` | Bedienung: alle Aktionen (`actions`) und ihre Fehlerbehandlung |
+| `static/js/dragDrop.js` | Verschieben von Einträgen per Drag & Drop |
+| `static/js/checklist.js` | Start der App, Upload, Download und druckbare Ausgabe |
 | `static/js/DragDropTouch.js` | Fremdcode: Drag & Drop auf Touch-Geräten |
 | `test/` | Tests |
 
-Es gibt keinen Build-Schritt. Die Skripte sind klassische `<script>`-Dateien mit globalen Namen, daher zählt die Reihenfolge in `checklist.html`: `glob.js`, `model.js`, `srvStore.js`, dann die UI-Dateien, `checklist.js` zuletzt.
+Es gibt keinen Build-Schritt. Die Skripte sind klassische `<script>`-Dateien mit globalen Namen, daher zählt die Reihenfolge in `checklist.html`: `glob.js`, `model.js`, `srvStore.js`, `sanitize.js`, `imageToCanvas.js`, `render.js`, `UIManager.js`, `dragDrop.js`, `checklist.js` und zuletzt `DragDropTouch.js`.
 
 ## Erweitern
 
 **Neue Aktion** (z. B. ein weiterer Button):
 
 1. Datenänderung als Methode in `srvStore` ergänzen. Sie ändert `this.storage`, speichert mit `save()` und gibt ein Promise zurück, das bei Fehlern ablehnt.
-2. Button und Event-Handler in den UI-Dateien anlegen, per `addEventListener`. Inline-Handler wie `onclick="..."` blockiert die CSP.
-3. Im Handler auf das Promise warten, dann neu zeichnen; Fehler anzeigen.
+2. Button mit `data-action="..."` anlegen: in `render.js` (Hilfsfunktion `button`) oder fest in `checklist.html`. Inline-Handler wie `onclick="..."` blockiert die CSP.
+3. Handler unter demselben Namen im Objekt `actions` in `UIManager.js` eintragen. Er wartet auf das Promise und zeichnet dann neu, z. B. mit `renderChecklist()`. Fehler zeigt `runAction` automatisch an.
 4. Test in `test/` ergänzen.
 
 **Neues Feld in den gespeicherten Daten:**
@@ -64,15 +68,15 @@ Es gibt keinen Build-Schritt. Die Skripte sind klassische `<script>`-Dateien mit
 
 - **Kein Login:** Wer den Server erreicht, kann die App öffnen, sieht aber nicht die Listen anderer Browser.
 - **CSP:** `app.js` setzt die Content-Security-Policy als Header. Skripte sind nur vom eigenen Server und von `cdn.jsdelivr.net` erlaubt, Inline-Skripte nicht. Neue externe Quellen müssen dort eingetragen werden.
-- **HTML-Inhalte:** Der Text eines Eintrags ist HTML und kann aus einer fremden Upload-Datei stammen. `normalizeStorage` prüft nur die Struktur und bereinigt dieses HTML **nicht**; das muss vor jeder Ausgabe in die Seite geschehen. Titel und anderer reiner Text gehören durch `html_enc` oder in `textContent`.
+- **HTML-Inhalte:** Der Text eines Eintrags ist HTML und kann aus einer fremden Upload-Datei stammen. `normalizeStorage` prüft nur die Struktur und bereinigt dieses HTML **nicht**; dafür ist `sanitizeHtml` (`sanitize.js`) da, das vor jeder Ausgabe in die Seite aufgerufen werden muss. Titel und anderer reiner Text werden nie als HTML eingefügt, sondern über die Hilfsfunktion `h()` (`render.js`) oder `textContent` als Text gesetzt.
 - **SRI:** CDN-Dateien werden mit fester Version und `integrity`-Hash eingebunden. Beim Versionswechsel URL und Hash gemeinsam ändern (Beispiel KaTeX):
 
   ```sh
-  curl -fsS -o lib.js https://cdn.jsdelivr.net/npm/katex@0.11.0/dist/katex.min.js \
+  curl -fsS -o lib.js https://cdn.jsdelivr.net/npm/katex@0.16.47/dist/katex.min.js \
     && openssl dgst -sha384 -binary lib.js | openssl base64 -A
   ```
 
-  Das Ergebnis mit vorangestelltem `sha384-` als `integrity` eintragen, `crossorigin="anonymous"` beibehalten und danach in der Browserkonsole auf Fehler prüfen. Dependabot aktualisiert diese CDN-Versionen nicht, nur npm-Pakete und GitHub Actions.
+  Das Ergebnis mit vorangestelltem `sha384-` als `integrity` eintragen, `crossorigin="anonymous"` beibehalten und danach in der Browserkonsole auf Fehler prüfen. Dependabot aktualisiert diese CDN-Versionen nicht, nur npm-Pakete und GitHub Actions. Bei DOMPurify muss die Version in `package.json` zusammen mit der Seite geändert werden, damit die Tests die ausgelieferte Version prüfen; ein Test kontrolliert das.
 
 ## Tests
 
