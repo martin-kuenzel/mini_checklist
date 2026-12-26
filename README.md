@@ -35,7 +35,7 @@ Alle Listen liegen **nur im Browser** (IndexedDB über localforage), getrennt je
 | `app.js` | Express-App: statische Dateien und Sicherheits-Header (CSP) |
 | `static/checklist.html` | Seite, CDN-Einbindungen, Reihenfolge der Skripte |
 | `static/css/checklist.css` | eigene Styles |
-| `static/js/glob.js` | Hilfsfunktionen (`cKey`; `html_enc` wird von der App derzeit nicht genutzt) |
+| `static/js/glob.js` | Hilfsfunktion `cKey` (eindeutige Schlüssel) |
 | `static/js/model.js` | Datenmodell: Standardliste, Prüfung und Bereinigung der Struktur (`normalizeStorage`) |
 | `static/js/srvStore.js` | Klasse `srvStore`: Laden, Speichern und alle Änderungen an den Daten |
 | `static/js/sanitize.js` | Bereinigung von HTML-Inhalten mit DOMPurify (`sanitizeHtml`), Umwandlung in reinen Text |
@@ -44,7 +44,7 @@ Alle Listen liegen **nur im Browser** (IndexedDB über localforage), getrennt je
 | `static/js/UIManager.js` | Bedienung: alle Aktionen (`actions`) und ihre Fehlerbehandlung |
 | `static/js/dragDrop.js` | Verschieben von Einträgen per Drag & Drop |
 | `static/js/checklist.js` | Start der App, Upload, Download und druckbare Ausgabe |
-| `static/js/DragDropTouch.js` | Fremdcode: Drag & Drop auf Touch-Geräten |
+| `static/js/DragDropTouch.js` | Fremdcode: Drag & Drop auf Touch-Geräten durch langes Drücken; eigene Anpassungen sind mit `mini_checklist` kommentiert |
 | `test/` | Tests |
 
 Es gibt keinen Build-Schritt. Die Skripte sind klassische `<script>`-Dateien mit globalen Namen, daher zählt die Reihenfolge in `checklist.html`: `glob.js`, `model.js`, `srvStore.js`, `sanitize.js`, `imageToCanvas.js`, `render.js`, `UIManager.js`, `dragDrop.js`, `checklist.js` und zuletzt `DragDropTouch.js`.

@@ -15,7 +15,12 @@ const initDragDrop = () => {
         if( category ) category.classList.add('dragover');
     };
 
+    // a long touch already moves the item by DragDropTouch.js: the browser must not start its own drag or menu as well
+    const isTouchDragging = (event) => event.isTrusted && dragged?.isConnected;
+    document.addEventListener('contextmenu', (event) => { if( isTouchDragging(event) ) event.preventDefault(); });
+
     document.addEventListener('dragstart', (event) => {
+        if( isTouchDragging(event) ) return event.preventDefault();
         dragged = closest(event.target, '.ch_item');
         if( !dragged ) return;
         event.dataTransfer.setData('text/plain', ''); // needed by Firefox
