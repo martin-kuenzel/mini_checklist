@@ -41,7 +41,7 @@ function createApp() {
     app.get("/", (req, res) => res.redirect(START_PAGE));
     app.use(express.static(STATIC_DIR));
 
-    app.get("*", (req, res, next) => {
+    app.get("/{*path}", (req, res, next) => {
         if (!isPageNavigation(req)) return next();
         res.vary("Accept").redirect(START_PAGE);
     });
